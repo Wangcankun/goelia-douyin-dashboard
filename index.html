@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GOELIA 歌莉娅 · 抖音电商数据大屏</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg-deep:    #0a0c10;
+      --bg-card:    #111520;
+      --bg-card2:   #161b27;
+      --border:     rgba(157,117,100,0.25);
+      --brand:      #9D7564;
+      --accent1:    #953735;
+      --accent2:    #D79877;
+      --accent3:    #E6607F;
+      --teal:       #578B86;
+      --green:      #4ecb71;
+      --text-main:  #f0ebe6;
+      --text-sub:   #8a8fa8;
+      --text-muted: #545870;
+      --glow-brand: rgba(157,117,100,0.35);
+      --glow-red:   rgba(149,55,53,0.4);
+      --glow-teal:  rgba(87,139,134,0.35);
+    }
+
+    html, body {
+      width: 100%; height: 100%;
+      background: var(--bg-deep);
+      font-family: 'Inter', 'Microsoft YaHei', sans-serif;
+      color: var(--text-main);
+      overflow: hidden;
+    }
+
+    /* ── 顶部导航栏 ─────────────────────────── */
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between;
+      height: 56px; padding: 0 24px;
+      background: linear-gradient(90deg, #0e1018 0%, #131824 50%, #0e1018 100%);
+      border-bottom: 1px solid var(--border);
+      position: relative; z-index: 10;
+    }
+    .topbar-logo { display: flex; align-items: center; gap: 10px; }
+    .logo-badge {
+      background: linear-gradient(135deg, var(--brand), var(--accent2));
+      color: #fff; font-size: 12px; font-weight: 700;
+      padding: 3px 10px; border-radius: 4px; letter-spacing: 2px;
+    }
+    .logo-title { font-size: 16px; font-weight: 600; color: var(--text-main); letter-spacing: 1px; }
+    .logo-sub { font-size: 11px; color: var(--text-sub); margin-left: 4px; }
+
+    .topbar-center {
+      display: flex; align-items: center; gap: 6px;
+      font-size: 13px; color: var(--text-sub);
+    }
+    .tiktok-icon {
+      width: 22px; height: 22px; border-radius: 5px;
+      background: linear-gradient(135deg, #010101, #161616);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px; border: 1px solid #333;
+    }
+    .platform-tag {
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1);
+      padding: 2px 10px; border-radius: 20px; font-size: 12px;
+    }
+
+    .topbar-right { display: flex; align-items: center; gap: 16px; font-size: 12px; color: var(--text-sub); }
+    .live-dot {
+      display: inline-flex; align-items: center; gap: 5px;
+      color: var(--green); font-size: 12px;
+    }
+    .live-dot::before {
+      content: ''; width: 7px; height: 7px; border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 6px var(--green);
+      animation: blink 1.2s infinite;
+    }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+    #clock { font-size: 13px; color: var(--text-main); font-weight: 600; letter-spacing: 1px; }
+
+    /* ── 主网格布局 ─────────────────────────── */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 280px 1fr 280px;
+      grid-template-rows: 140px 1fr 180px;
+      gap: 12px; padding: 12px;
+      height: calc(100vh - 56px);
+    }
+
+    /* ── 卡片基础 ─────────────────────────── */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+    .card::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, transparent, var(--brand), transparent);
+      opacity: 0.6;
+    }
+    .card-title {
+      font-size: 11px; font-weight: 600;
+      color: var(--text-sub); letter-spacing: 1.5px;
+      text-transform: uppercase; margin-bottom: 12px;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .card-title::before {
+      content: ''; width: 3px; height: 12px;
+      background: var(--brand); border-radius: 2px;
+    }
+
+    /* ── Row1: KPI 数字卡片 ─────────────────────── */
+    .kpi-row {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+    }
+    .kpi-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 20px;
+      position: relative; overflow: hidden;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .kpi-card::after {
+      content: ''; position: absolute;
+      bottom: -30px; right: -30px;
+      width: 80px; height: 80px;
+      border-radius: 50%;
+      opacity: 0.08;
+    }
+    .kpi-card.c1::after { background: var(--brand); }
+    .kpi-card.c2::after { background: var(--accent1); }
+    .kpi-card.c3::after { background: var(--accent2); }
+    .kpi-card.c4::after { background: var(--teal); }
+    .kpi-card.c5::after { background: var(--accent3); }
+    .kpi-card.c1 { border-top: 2px solid var(--brand); }
+    .kpi-card.c2 { border-top: 2px solid var(--accent1); }
+    .kpi-card.c3 { border-top: 2px solid var(--accent2); }
+    .kpi-card.c4 { border-top: 2px solid var(--teal); }
+    .kpi-card.c5 { border-top: 2px solid var(--accent3); }
+
+    .kpi-label { font-size: 11px; color: var(--text-sub); letter-spacing: 1px; margin-bottom: 6px; }
+    .kpi-value {
+      font-size: 28px; font-weight: 700; line-height: 1;
+      background: linear-gradient(135deg, #f0ebe6, #c8bdb8);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .kpi-value.highlight { background: linear-gradient(135deg, var(--brand), var(--accent2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .kpi-unit { font-size: 13px; font-weight: 400; color: var(--text-sub); margin-left: 2px; }
+    .kpi-trend {
+      font-size: 11px; margin-top: 6px;
+      display: flex; align-items: center; gap: 4px;
+    }
+    .up { color: #ff6b6b; }
+    .down { color: var(--teal); }
+    .kpi-trend span { color: var(--text-muted); }
+
+    /* ── 左侧列 ─────────────────────────── */
+    .col-left { grid-column: 1; grid-row: 2; display: flex; flex-direction: column; gap: 12px; }
+    /* ── 中间列 ─────────────────────────── */
+    .col-mid { grid-column: 2; grid-row: 2 / 4; display: flex; flex-direction: column; gap: 12px; }
+    /* ── 右侧列 ─────────────────────────── */
+    .col-right { grid-column: 3; grid-row: 2; display: flex; flex-direction: column; gap: 12px; }
+    /* ── 底部左+右 ─────────────────────────── */
+    .col-bot-left  { grid-column: 1; grid-row: 3; }
+    .col-bot-right { grid-column: 3; grid-row: 3; }
+
+    /* ── 小时趋势图（SVG折线） ─────────────────────────── */
+    .chart-wrap { width: 100%; height: 120px; position: relative; margin-top: 4px; }
+    .chart-wrap svg { width: 100%; height: 100%; }
+
+    /* ── 漏斗转化 ─────────────────────────── */
+    .funnel { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
+    .funnel-item { display: flex; align-items: center; gap: 8px; }
+    .funnel-bar-wrap { flex: 1; height: 22px; background: rgba(255,255,255,0.04); border-radius: 4px; overflow: hidden; position: relative; }
+    .funnel-bar { height: 100%; border-radius: 4px; transition: width 1s ease; position: relative; }
+    .funnel-bar-label {
+      position: absolute; left: 8px; top: 50%; transform: translateY(-50%);
+      font-size: 10px; font-weight: 600; color: rgba(255,255,255,0.9);
+    }
+    .funnel-pct { width: 42px; text-align: right; font-size: 12px; font-weight: 600; color: var(--accent2); }
+    .funnel-name { width: 60px; font-size: 11px; color: var(--text-sub); }
+
+    /* ── 商品排行 ─────────────────────────── */
+    .rank-list { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
+    .rank-item { display: flex; align-items: center; gap: 8px; }
+    .rank-num {
+      width: 20px; height: 20px; border-radius: 4px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 700; flex-shrink: 0;
+    }
+    .rank-num.r1 { background: linear-gradient(135deg,#c9a227,#f5d76e); color: #111; }
+    .rank-num.r2 { background: linear-gradient(135deg,#8a9ba8,#c0cdd6); color: #111; }
+    .rank-num.r3 { background: linear-gradient(135deg,#a0632a,#d4945e); color: #fff; }
+    .rank-num.rn { background: rgba(255,255,255,0.06); color: var(--text-sub); }
+    .rank-info { flex: 1; min-width: 0; }
+    .rank-name { font-size: 12px; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .rank-bar-wrap { width: 60px; height: 4px; background: rgba(255,255,255,0.06); border-radius: 2px; margin-top: 3px; }
+    .rank-bar { height: 100%; border-radius: 2px; background: linear-gradient(90deg, var(--brand), var(--accent2)); }
+    .rank-gmv { font-size: 12px; font-weight: 600; color: var(--accent2); flex-shrink: 0; }
+
+    /* ── 地图/大视觉中心 ─────────────────────────── */
+    .map-card {
+      flex: 1; background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px; padding: 16px;
+      position: relative; overflow: hidden;
+      min-height: 0;
+    }
+    .map-visual {
+      width: 100%; height: calc(100% - 36px);
+      display: flex; align-items: center; justify-content: center;
+      position: relative;
+    }
+    /* 雷达图 */
+    .radar-wrap { position: relative; width: 260px; height: 260px; }
+    .radar-wrap svg { width: 100%; height: 100%; }
+
+    /* ── 实时滚动订单 ─────────────────────────── */
+    .order-scroll { overflow: hidden; height: calc(100% - 36px); position: relative; }
+    .order-track { display: flex; flex-direction: column; gap: 6px; animation: scrollUp 20s linear infinite; }
+    @keyframes scrollUp { 0%{transform:translateY(0)} 100%{transform:translateY(-50%)} }
+    .order-item {
+      display: flex; align-items: center; gap: 8px;
+      background: rgba(255,255,255,0.03); border-radius: 6px;
+      padding: 6px 10px; border-left: 2px solid var(--brand);
+      flex-shrink: 0;
+    }
+    .order-avatar {
+      width: 24px; height: 24px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--brand), var(--accent2));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 10px; font-weight: 700; color: #fff; flex-shrink: 0;
+    }
+    .order-info { flex: 1; min-width: 0; }
+    .order-user { font-size: 11px; color: var(--text-main); }
+    .order-prod { font-size: 10px; color: var(--text-sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .order-amt { font-size: 12px; font-weight: 700; color: var(--accent2); flex-shrink: 0; }
+    .order-time { font-size: 10px; color: var(--text-muted); flex-shrink: 0; }
+
+    /* ── 时段分布柱图 ─────────────────────────── */
+    .bar-chart { display: flex; align-items: flex-end; gap: 4px; height: 80px; margin-top: 8px; }
+    .bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+    .bar-rect {
+      width: 100%; border-radius: 3px 3px 0 0;
+      background: linear-gradient(180deg, var(--brand) 0%, rgba(157,117,100,0.3) 100%);
+      transition: height 1s ease;
+      position: relative;
+    }
+    .bar-rect.active { background: linear-gradient(180deg, var(--accent2) 0%, rgba(215,152,119,0.3) 100%); }
+    .bar-rect.hot { background: linear-gradient(180deg, var(--accent1) 0%, rgba(149,55,53,0.3) 100%); }
+    .bar-label { font-size: 9px; color: var(--text-muted); }
+
+    /* ── 分类饼图（CSS实现） ─────────────────────────── */
+    .pie-wrap { display: flex; align-items: center; gap: 16px; margin-top: 8px; }
+    .pie-svg { width: 90px; height: 90px; flex-shrink: 0; }
+    .pie-legend { display: flex; flex-direction: column; gap: 6px; flex: 1; }
+    .legend-item { display: flex; align-items: center; gap: 6px; font-size: 11px; }
+    .legend-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+    .legend-name { color: var(--text-sub); flex: 1; }
+    .legend-pct { color: var(--text-main); font-weight: 600; }
+
+    /* ── 粒子背景 ─────────────────────────── */
+    #particles { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+    .main-grid { position: relative; z-index: 1; }
+    .topbar { position: relative; z-index: 2; }
+
+    /* ── 数字滚动动画 ─────────────────────────── */
+    @keyframes countUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .kpi-value { animation: countUp 0.8s ease forwards; }
+
+    /* ── 光晕装饰 ─────────────────────────── */
+    .glow-orb {
+      position: absolute; border-radius: 50%;
+      filter: blur(60px); pointer-events: none; z-index: 0;
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="particles"></canvas>
+
+<!-- ── 顶部栏 ──────────────────────────────── -->
+<div class="topbar">
+  <div class="topbar-logo">
+    <div class="logo-badge">GOELIA</div>
+    <span class="logo-title">歌莉娅</span>
+    <span class="logo-sub">电商数据中心</span>
+  </div>
+  <div class="topbar-center">
+    <div class="tiktok-icon">🎵</div>
+    <div class="platform-tag">抖音小店</div>
+    <div style="color:var(--text-muted);font-size:11px;">·</div>
+    <span class="live-dot">数据实时更新中</span>
+  </div>
+  <div class="topbar-right">
+    <span>统计周期：2026年4月</span>
+    <span id="clock">--:--:--</span>
+  </div>
+</div>
+
+<!-- ── 主网格 ──────────────────────────────── -->
+<div class="main-grid">
+
+  <!-- Row1: KPI 横排 -->
+  <div class="kpi-row">
+    <div class="kpi-card c1">
+      <div class="kpi-label">📦 月度 GMV</div>
+      <div>
+        <span class="kpi-value highlight" id="kv-gmv">328.6</span>
+        <span class="kpi-unit">万</span>
+      </div>
+      <div class="kpi-trend"><span class="up">↑ 23.4%</span><span>较上月</span></div>
+    </div>
+    <div class="kpi-card c2">
+      <div class="kpi-label">🛒 成交订单</div>
+      <div>
+        <span class="kpi-value" id="kv-order">12,847</span>
+        <span class="kpi-unit">单</span>
+      </div>
+      <div class="kpi-trend"><span class="up">↑ 18.7%</span><span>较上月</span></div>
+    </div>
+    <div class="kpi-card c3">
+      <div class="kpi-label">💰 客单价</div>
+      <div>
+        <span class="kpi-value" id="kv-price">255</span>
+        <span class="kpi-unit">元</span>
+      </div>
+      <div class="kpi-trend"><span class="up">↑ 4.2%</span><span>较上月</span></div>
+    </div>
+    <div class="kpi-card c4">
+      <div class="kpi-label">🎯 综合转化率</div>
+      <div>
+        <span class="kpi-value" id="kv-cvr">4.38</span>
+        <span class="kpi-unit">%</span>
+      </div>
+      <div class="kpi-trend"><span class="up">↑ 0.6pt</span><span>较上月</span></div>
+    </div>
+    <div class="kpi-card c5">
+      <div class="kpi-label">👁️ 总曝光量</div>
+      <div>
+        <span class="kpi-value" id="kv-imp">1,284</span>
+        <span class="kpi-unit">万次</span>
+      </div>
+      <div class="kpi-trend"><span class="up">↑ 31.2%</span><span>较上月</span></div>
+    </div>
+  </div>
+
+  <!-- 左列 -->
+  <div class="col-left">
+    <!-- 商品转化漏斗 -->
+    <div class="card" style="flex:1;">
+      <div class="card-title">转化漏斗</div>
+      <div class="funnel">
+        <div class="funnel-item">
+          <div class="funnel-name">曝光</div>
+          <div class="funnel-bar-wrap">
+            <div class="funnel-bar" style="width:100%;background:linear-gradient(90deg,#9D7564,#A07B6D);">
+              <span class="funnel-bar-label">1284万</span>
+            </div>
+          </div>
+          <div class="funnel-pct">100%</div>
+        </div>
+        <div class="funnel-item">
+          <div class="funnel-name">点击</div>
+          <div class="funnel-bar-wrap">
+            <div class="funnel-bar" style="width:78%;background:linear-gradient(90deg,#953735,#C04040);">
+              <span class="funnel-bar-label">1001万</span>
+            </div>
+          </div>
+          <div class="funnel-pct">77.9%</div>
+        </div>
+        <div class="funnel-item">
+          <div class="funnel-name">加购</div>
+          <div class="funnel-bar-wrap">
+            <div class="funnel-bar" style="width:36%;background:linear-gradient(90deg,#D79877,#E6A882);">
+              <span class="funnel-bar-label">46.2万</span>
+            </div>
+          </div>
+          <div class="funnel-pct">36.2%</div>
+        </div>
+        <div class="funnel-item">
+          <div class="funnel-name">下单</div>
+          <div class="funnel-bar-wrap">
+            <div class="funnel-bar" style="width:22%;background:linear-gradient(90deg,#578B86,#6AAFAA);">
+              <span class="funnel-bar-label">22.4万</span>
+            </div>
+          </div>
+          <div class="funnel-pct">22.1%</div>
+        </div>
+        <div class="funnel-item">
+          <div class="funnel-name">支付</div>
+          <div class="funnel-bar-wrap">
+            <div class="funnel-bar" style="width:14%;background:linear-gradient(90deg,#E6607F,#F07090);">
+              <span class="funnel-bar-label">12,847</span>
+            </div>
+          </div>
+          <div class="funnel-pct">4.38%</div>
+        </div>
+      </div>
+    </div>
+    <!-- 分类占比 -->
+    <div class="card" style="flex:1;">
+      <div class="card-title">品类 GMV 占比</div>
+      <div class="pie-wrap">
+        <svg class="pie-svg" viewBox="0 0 100 100">
+          <!-- 连衣裙 38% -->
+          <circle r="30" cx="50" cy="50" fill="none" stroke="#9D7564" stroke-width="20"
+            stroke-dasharray="71.3 117.8" stroke-dashoffset="0" transform="rotate(-90 50 50)"/>
+          <!-- 上衣 28% -->
+          <circle r="30" cx="50" cy="50" fill="none" stroke="#953735" stroke-width="20"
+            stroke-dasharray="52.8 136.3" stroke-dashoffset="-71.3" transform="rotate(-90 50 50)"/>
+          <!-- 裤装 18% -->
+          <circle r="30" cx="50" cy="50" fill="none" stroke="#D79877" stroke-width="20"
+            stroke-dasharray="33.9 155.2" stroke-dashoffset="-124.1" transform="rotate(-90 50 50)"/>
+          <!-- 外套 11% -->
+          <circle r="30" cx="50" cy="50" fill="none" stroke="#578B86" stroke-width="20"
+            stroke-dasharray="20.7 168.4" stroke-dashoffset="-158.0" transform="rotate(-90 50 50)"/>
+          <!-- 其他 5% -->
+          <circle r="30" cx="50" cy="50" fill="none" stroke="#E6607F" stroke-width="20"
+            stroke-dasharray="9.4 179.7" stroke-dashoffset="-178.7" transform="rotate(-90 50 50)"/>
+          <circle r="20" cx="50" cy="50" fill="#111520"/>
+          <text x="50" y="47" text-anchor="middle" fill="#f0ebe6" font-size="9" font-weight="700">GMV</text>
+          <text x="50" y="57" text-anchor="middle" fill="#9D7564" font-size="8">占比</text>
+        </svg>
+        <div class="pie-legend">
+          <div class="legend-item"><div class="legend-dot" style="background:#9D7564"></div><span class="legend-name">连衣裙</span><span class="legend-pct">38%</span></div>
+          <div class="legend-item"><div class="legend-dot" style="background:#953735"></div><span class="legend-name">上衣</span><span class="legend-pct">28%</span></div>
+          <div class="legend-item"><div class="legend-dot" style="background:#D79877"></div><span class="legend-name">裤装</span><span class="legend-pct">18%</span></div>
+          <div class="legend-item"><div class="legend-dot" style="background:#578B86"></div><span class="legend-name">外套</span><span class="legend-pct">11%</span></div>
+          <div class="legend-item"><div class="legend-dot" style="background:#E6607F"></div><span class="legend-name">其他</span><span class="legend-pct">5%</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 中间列 -->
+  <div class="col-mid">
+    <!-- GMV 趋势折线 -->
+    <div class="card" style="height:220px;">
+      <div class="card-title">每日 GMV 趋势（万元）</div>
+      <div class="chart-wrap" style="height:160px;">
+        <svg viewBox="0 0 600 160" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="lineGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#9D7564" stop-opacity="0.4"/>
+              <stop offset="100%" stop-color="#9D7564" stop-opacity="0.02"/>
+            </linearGradient>
+            <linearGradient id="lineGrad2" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#953735" stop-opacity="0.3"/>
+              <stop offset="100%" stop-color="#953735" stop-opacity="0.02"/>
+            </linearGradient>
+          </defs>
+          <!-- 网格线 -->
+          <line x1="0" y1="40" x2="600" y2="40" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
+          <line x1="0" y1="80" x2="600" y2="80" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
+          <line x1="0" y1="120" x2="600" y2="120" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
+          <!-- 面积填充 - 本月 -->
+          <path d="M0,120 L40,100 L80,85 L120,95 L160,75 L200,60 L240,70 L280,50 L320,55 L360,45 L400,35 L440,42 L480,30 L520,25 L560,20 L600,18 L600,155 L0,155 Z"
+            fill="url(#lineGrad)" />
+          <!-- 折线 - 本月 -->
+          <polyline points="0,120 40,100 80,85 120,95 160,75 200,60 240,70 280,50 320,55 360,45 400,35 440,42 480,30 520,25 560,20 600,18"
+            fill="none" stroke="#9D7564" stroke-width="2.5" stroke-linejoin="round"/>
+          <!-- 面积填充 - 上月 -->
+          <path d="M0,135 L40,125 L80,115 L120,120 L160,108 L200,100 L240,110 L280,95 L320,98 L360,90 L400,85 L440,88 L480,80 L520,78 L560,75 L600,72 L600,155 L0,155 Z"
+            fill="url(#lineGrad2)" />
+          <!-- 折线 - 上月 -->
+          <polyline points="0,135 40,125 80,115 120,120 160,108 200,100 240,110 280,95 320,98 360,90 400,85 440,88 480,80 520,78 560,75 600,72"
+            fill="none" stroke="#953735" stroke-width="1.5" stroke-dasharray="4,3" stroke-linejoin="round"/>
+          <!-- 高亮点 -->
+          <circle cx="400" cy="35" r="4" fill="#9D7564" stroke="#fff" stroke-width="1.5"/>
+          <!-- X轴标签 -->
+          <text x="0"   y="158" fill="#545870" font-size="9">4/1</text>
+          <text x="95"  y="158" fill="#545870" font-size="9">4/7</text>
+          <text x="190" y="158" fill="#545870" font-size="9">4/13</text>
+          <text x="285" y="158" fill="#545870" font-size="9">4/19</text>
+          <text x="380" y="158" fill="#545870" font-size="9">4/22</text>
+          <text x="470" y="158" fill="#545870" font-size="9">4/26</text>
+          <text x="560" y="158" fill="#545870" font-size="9">4/30</text>
+        </svg>
+      </div>
+      <div style="display:flex;gap:16px;font-size:11px;color:var(--text-sub);">
+        <span style="display:flex;align-items:center;gap:4px;"><span style="width:16px;height:2px;background:#9D7564;display:inline-block;border-radius:1px;"></span>本月</span>
+        <span style="display:flex;align-items:center;gap:4px;"><span style="width:16px;height:2px;background:#953735;display:inline-block;border-radius:1px;border-top:1px dashed #953735;"></span>上月同期</span>
+      </div>
+    </div>
+
+    <!-- 实时订单滚动 -->
+    <div class="map-card" style="flex:1;">
+      <div class="card-title">实时成交订单</div>
+      <div class="order-scroll">
+        <div class="order-track" id="orderTrack">
+          <!-- 订单列表由JS生成 -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 右列 -->
+  <div class="col-right">
+    <!-- 商品销售排行 -->
+    <div class="card" style="flex:1;">
+      <div class="card-title">商品销售 TOP 8</div>
+      <div class="rank-list">
+        <div class="rank-item">
+          <div class="rank-num r1">1</div>
+          <div class="rank-info">
+            <div class="rank-name">春季碎花连衣裙</div>
+            <div class="rank-bar-wrap"><div class="rank-bar" style="width:100%"></div></div>
+          </div>
+          <div class="rank-gmv">42.8w</div>
+        </div>
+        <div class="rank-item">
+          <div class="rank-num r2">2</div>
+          <div class="rank-info">
+            <div class="rank-name">轻薄雪纺衬衫</div>
+            <div class="rank-bar-wrap"><div class="rank-bar" style="width:82%"></div></div>
+          </div>
+          <div class="rank-gmv">35.1w</div>
+        </div>
+        <div class="rank-item">
+          <div class="rank-num r3">3</div>
+          <div class="rank-info">
+            <div class="rank-name">高腰阔腿裤</div>
+            <div class="rank-bar-wrap"><div class="rank-bar" style="width:68%"></div></div>
+          </div>
+          <div class="rank-gmv">29.0w</div>
+        </div>
+        <div class="rank-item">
+          <div class="rank-num rn">4</div>
+          <div class="rank-info">
+            <div class="rank-name">法式泡泡袖上衣</div>
+            <div class="rank-bar-wrap"><div class="rank-bar" style="width:54%"></div></div>
+          </div>
+          <div class="rank-gmv">23.1w</div>
+        </div>
+        <div class="rank-item">
+          <div class="rank-num rn">5</div>
+          <div class="rank-info">
+            <div class="rank-name">简约直筒半裙</div>
+            <div class="rank-bar-wrap"><div class="rank-bar" style="width:44%"></div></div>
+          </div>
+          <div class="rank-gmv">18.8w</div>
+        </div>
+        <div class="rank-item">
+          <div class="rank-num rn">6</div>
+          <div class="rank-info">
+            <div class="rank-name">V领针织开衫</div>
+            <div class="rank-bar-wrap"><div class="rank-bar" style="width:36%"></div></div>
+          </div>
+          <div class="rank-gmv">15.3w</div>
+        </div>
+        <div class="rank-item">
+          <div class="rank-num rn">7</div>
+          <div class="rank-info">
+            <div class="rank-name">印花短袖T恤</div>
+            <div class="rank-bar-wrap"><div class="rank-bar" style="width:26%"></div></div>
+          </div>
+          <div class="rank-gmv">11.1w</div>
+        </div>
+        <div class="rank-item">
+          <div class="rank-num rn">8</div>
+          <div class="rank-info">
+            <div class="rank-name">休闲卫衣外套</div>
+            <div class="rank-bar-wrap"><div class="rank-bar" style="width:19%"></div></div>
+          </div>
+          <div class="rank-gmv">8.2w</div>
+        </div>
+      </div>
+    </div>
+    <!-- 退款率/好评率 -->
+    <div class="card" style="height:120px;">
+      <div class="card-title">店铺服务指标</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:4px;">
+        <div style="text-align:center;">
+          <div style="font-size:20px;font-weight:700;color:#4ecb71;">98.3<span style="font-size:12px;">%</span></div>
+          <div style="font-size:10px;color:var(--text-sub);margin-top:2px;">好评率</div>
+        </div>
+        <div style="text-align:center;">
+          <div style="font-size:20px;font-weight:700;color:#E6607F;">2.1<span style="font-size:12px;">%</span></div>
+          <div style="font-size:10px;color:var(--text-sub);margin-top:2px;">退款率</div>
+        </div>
+        <div style="text-align:center;">
+          <div style="font-size:20px;font-weight:700;color:#9D7564;">4.89<span style="font-size:12px;">/5</span></div>
+          <div style="font-size:10px;color:var(--text-sub);margin-top:2px;">综合评分</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 底部左：时段分布 -->
+  <div class="col-bot-left">
+    <div class="card" style="height:100%;">
+      <div class="card-title">全天订单时段分布</div>
+      <div class="bar-chart" id="barChart">
+        <!-- 由JS生成 -->
+      </div>
+    </div>
+  </div>
+
+  <!-- 底部右：流量来源 -->
+  <div class="col-bot-right">
+    <div class="card" style="height:100%;">
+      <div class="card-title">流量来源占比</div>
+      <div style="display:flex;flex-direction:column;gap:7px;margin-top:6px;">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <div style="width:60px;font-size:11px;color:var(--text-sub);">搜索推荐</div>
+          <div style="flex:1;height:10px;background:rgba(255,255,255,0.04);border-radius:5px;overflow:hidden;">
+            <div style="height:100%;width:42%;background:linear-gradient(90deg,#9D7564,#A07B6D);border-radius:5px;"></div>
+          </div>
+          <div style="width:32px;font-size:11px;color:var(--accent2);text-align:right;">42%</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <div style="width:60px;font-size:11px;color:var(--text-sub);">直播引流</div>
+          <div style="flex:1;height:10px;background:rgba(255,255,255,0.04);border-radius:5px;overflow:hidden;">
+            <div style="height:100%;width:28%;background:linear-gradient(90deg,#953735,#C04040);border-radius:5px;"></div>
+          </div>
+          <div style="width:32px;font-size:11px;color:var(--accent2);text-align:right;">28%</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <div style="width:60px;font-size:11px;color:var(--text-sub);">达人推广</div>
+          <div style="flex:1;height:10px;background:rgba(255,255,255,0.04);border-radius:5px;overflow:hidden;">
+            <div style="height:100%;width:18%;background:linear-gradient(90deg,#D79877,#E6A882);border-radius:5px;"></div>
+          </div>
+          <div style="width:32px;font-size:11px;color:var(--accent2);text-align:right;">18%</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <div style="width:60px;font-size:11px;color:var(--text-sub);">付费广告</div>
+          <div style="flex:1;height:10px;background:rgba(255,255,255,0.04);border-radius:5px;overflow:hidden;">
+            <div style="height:100%;width:12%;background:linear-gradient(90deg,#578B86,#6AAFAA);border-radius:5px;"></div>
+          </div>
+          <div style="width:32px;font-size:11px;color:var(--accent2);text-align:right;">12%</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ── 时钟 ────────────────────────────────────
+function updateClock(){
+  const now = new Date();
+  document.getElementById('clock').textContent =
+    now.toLocaleTimeString('zh-CN', {hour12:false});
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+// ── 粒子背景 ────────────────────────────────
+const canvas = document.getElementById('particles');
+const ctx = canvas.getContext('2d');
+let particles = [];
+
+function resizeCanvas(){
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+
+function createParticle(){
+  return {
+    x: Math.random() * canvas.width,
+    y: Math.random() * canvas.height,
+    r: Math.random() * 1.5 + 0.3,
+    dx: (Math.random() - 0.5) * 0.3,
+    dy: (Math.random() - 0.5) * 0.3,
+    alpha: Math.random() * 0.4 + 0.1,
+    color: ['#9D7564','#953735','#D79877','#578B86'][Math.floor(Math.random()*4)]
+  };
+}
+for(let i=0;i<80;i++) particles.push(createParticle());
+
+function animateParticles(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  particles.forEach(p=>{
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI*2);
+    ctx.fillStyle = p.color;
+    ctx.globalAlpha = p.alpha;
+    ctx.fill();
+    p.x += p.dx; p.y += p.dy;
+    if(p.x<0||p.x>canvas.width) p.dx*=-1;
+    if(p.y<0||p.y>canvas.height) p.dy*=-1;
+  });
+  ctx.globalAlpha = 1;
+  requestAnimationFrame(animateParticles);
+}
+animateParticles();
+
+// ── 实时订单滚动 ────────────────────────────
+const products = ['春季碎花连衣裙','轻薄雪纺衬衫','高腰阔腿裤','法式泡泡袖上衣','简约直筒半裙','V领针织开衫','印花短袖T恤','休闲卫衣外套'];
+const avatarColors = ['#9D7564','#953735','#D79877','#578B86','#E6607F','#A07B6D'];
+const nameParts1 = ['张','李','王','赵','陈','刘','杨','周','吴','郑'];
+const nameParts2 = ['小','芳','燕','丽','秀','静','月','雪','云','梅'];
+
+function randomOrder(){
+  const name = nameParts1[Math.floor(Math.random()*10)] + nameParts2[Math.floor(Math.random()*10)];
+  const prod = products[Math.floor(Math.random()*products.length)];
+  const amt = (Math.random()*400+89).toFixed(0);
+  const now = new Date();
+  const timeStr = `${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')}`;
+  const color = avatarColors[Math.floor(Math.random()*avatarColors.length)];
+  return {name, prod, amt, timeStr, color};
+}
+
+function buildOrderList(){
+  const track = document.getElementById('orderTrack');
+  const orders = [];
+  // 生成30条，前15+后15重复用于无缝滚动
+  for(let i=0;i<15;i++) orders.push(randomOrder());
+  const renderOrders = [...orders,...orders];
+  track.innerHTML = renderOrders.map(o=>`
+    <div class="order-item">
+      <div class="order-avatar" style="background:linear-gradient(135deg,${o.color},${o.color}aa)">${o.name[0]}</div>
+      <div class="order-info">
+        <div class="order-user">${o.name.replace(/.(?=.)/, '*')}</div>
+        <div class="order-prod">${o.prod}</div>
+      </div>
+      <div class="order-amt">¥${o.amt}</div>
+      <div class="order-time">${o.timeStr}</div>
+    </div>
+  `).join('');
+}
+buildOrderList();
+// 每60秒刷新一次订单
+setInterval(buildOrderList, 60000);
+
+// ── 时段柱状图 ────────────────────────────
+const hourData = [
+  {h:'0',v:2},{h:'2',v:1},{h:'4',v:1},{h:'6',v:3},{h:'8',v:8},{h:'10',v:14},
+  {h:'12',v:18},{h:'14',v:12},{h:'16',v:10},{h:'18',v:20},{h:'20',v:32},{h:'22',v:22}
+];
+const currentHour = new Date().getHours();
+const barChart = document.getElementById('barChart');
+const maxV = Math.max(...hourData.map(d=>d.v));
+barChart.innerHTML = hourData.map(d=>{
+  const h = parseInt(d.h);
+  let cls = '';
+  if(Math.abs(h - currentHour) <= 1) cls = 'active';
+  if(d.v === maxV) cls = 'hot';
+  const heightPx = Math.round((d.v/maxV)*72);
+  return `<div class="bar-col">
+    <div class="bar-rect ${cls}" style="height:${heightPx}px"></div>
+    <div class="bar-label">${d.h}时</div>
+  </div>`;
+}).join('');
+
+// ── KPI 数字动画 ────────────────────────────
+function animateCount(el, from, to, decimals=0, duration=1500){
+  const start = Date.now();
+  function step(){
+    const t = Math.min((Date.now()-start)/duration, 1);
+    const eased = 1 - Math.pow(1-t, 3);
+    const val = from + (to-from)*eased;
+    el.textContent = decimals>0 ? val.toFixed(decimals) : Math.round(val).toLocaleString();
+    if(t<1) requestAnimationFrame(step);
+  }
+  step();
+}
+setTimeout(()=>{
+  animateCount(document.getElementById('kv-gmv'), 0, 328.6, 1);
+  animateCount(document.getElementById('kv-order'), 0, 12847, 0);
+  animateCount(document.getElementById('kv-price'), 0, 255, 0);
+  animateCount(document.getElementById('kv-cvr'), 0, 4.38, 2);
+  animateCount(document.getElementById('kv-imp'), 0, 1284, 0);
+}, 300);
+
+// ── GMV 数字实时微波动 ────────────────────────────
+setInterval(()=>{
+  const gmvEl = document.getElementById('kv-gmv');
+  const base = 328.6;
+  const jitter = (Math.random()-0.5)*0.2;
+  gmvEl.textContent = (base+jitter).toFixed(1);
+}, 3000);
+
+</script>
+</body>
+</html>
